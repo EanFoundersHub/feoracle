@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FeOracle · Consulta para Mentores</title>
+<title>FeOracle · Consulta para Mentores · SharePoint</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -1823,6 +1823,7 @@ function getBitacoraDateValue(row) {
   const candidates = [
     'Fecha de la sesión',
     'Fecha de la sesion',
+    'field_4',
     'Completion time',
     'Hora de finalización',
     'Hora de finalizacion',
@@ -1850,7 +1851,7 @@ function prepareBitacoras(rows, cedula) {
   const prepared = (Array.isArray(rows) ? rows : [])
     .map((row, index) => ({ row: { ...row }, index }))
     .filter(item => {
-      const rowCedula = cleanCedula(pick(item.row, ['Número de documento del emprendedor', 'Numero de documento del emprendedor', 'Número de cédula', 'Numero de cedula', 'Cédula', 'Cedula'], { consume: false }));
+      const rowCedula = cleanCedula(pick(item.row, ['Número de documento del emprendedor', 'Numero de documento del emprendedor', 'Número de cédula', 'Numero de cedula', 'Cédula', 'Cedula', 'field_1'], { consume: false }));
       // El flujo ya filtra por cédula. Si la columna no viene, conservamos la fila.
       return !normalizedCedula || !rowCedula || rowCedula === normalizedCedula;
     });
@@ -2187,18 +2188,18 @@ function renderBanner() {
   const lastBita = data.bitacoras[data.bitacoras.length - 1] || {};
 
   const nombre = pick(p, ['Nombre completo', 'Nombre del fundador'], { consume: false })
-    || pick(lastBita, ['Nombre completo del emprendedor', 'Nombre del emprendedor'], { consume: false })
+    || pick(lastBita, ['Nombre completo del emprendedor', 'Nombre del emprendedor', 'field_2'], { consume: false })
     || '—';
   const cc = pick(p, ['Documento de identificación', 'Cedula', 'Cédula'], { consume: false })
-    || pick(lastBita, ['Número de documento del emprendedor', 'Numero de documento del emprendedor'], { consume: false })
+    || pick(lastBita, ['Número de documento del emprendedor', 'Numero de documento del emprendedor', 'field_1'], { consume: false })
     || data.cedula || '—';
   const empresa = pick(p, ['Nombre de la idea de negocio o empresa'], { consume: false })
-    || pick(lastBita, ['Empresa o emprendimiento', 'Empresa / emprendimiento'], { consume: false })
+    || pick(lastBita, ['Empresa o emprendimiento', 'Empresa / emprendimiento', 'field_3'], { consume: false })
     || '—';
   const etapa = pick(p, ['estado actual de tu producto o servicio en relación con el mercado'], { consume: false }) || '—';
   const areas = pick(p, ['¿En qué áreas considera', 'En qué áreas considera', 'fortalecimiento'], { consume: false }) || '—';
   const ultimaFecha = lastBita
-    ? formatExcelDate(pick(lastBita, ['Fecha de la sesión', 'Fecha de la sesion'], { consume: false })) || '—'
+    ? formatExcelDate(pick(lastBita, ['Fecha de la sesión', 'Fecha de la sesion', 'field_4'], { consume: false })) || '—'
     : '—';
 
   document.getElementById('bar-avatar').textContent = initials(nombre);
@@ -2337,10 +2338,10 @@ function renderPrediagnostico() {
 
   const lastBita = data.bitacoras[data.bitacoras.length - 1];
   const ultimaSesion = lastBita
-    ? (formatExcelDate(pick(lastBita, ['Fecha de la sesión', 'Fecha de la sesion'], { consume: false })) || null)
+    ? (formatExcelDate(pick(lastBita, ['Fecha de la sesión', 'Fecha de la sesion', 'field_4'], { consume: false })) || null)
     : null;
   const ultimosProximos = lastBita
-    ? (pick(lastBita, ['Tareas y próximos pasos para la empresa', 'Tareas y proximos pasos para la empresa'], { consume: false }) || null)
+    ? (pick(lastBita, ['Tareas y próximos pasos para la empresa', 'Tareas y proximos pasos para la empresa', 'field_7'], { consume: false }) || null)
     : null;
 
   const customResolvers = {
@@ -2524,6 +2525,11 @@ function formatExcelDate(val) {
   if (val == null || val === '') return null;
   const s = String(val).trim();
 
+  // SharePoint devuelve fechas ISO como 2026-09-07T00:00:00Z.
+  if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+    const d = new Date(s);
+    if (!isNaN(d)) return d.toLocaleDateString('es-CO', { day: '2-digit', month: 'long', year: 'numeric' });
+  }
   // Si ya es una fecha legible (tiene letras o barras o guiones), devolverla tal cual
   if (/[a-zA-ZáéíóúÁÉÍÓÚ]/.test(s)) return s;
   if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}$/.test(s)) return s;
@@ -2568,14 +2574,14 @@ function selectBitaSession(num) {
   content.innerHTML = '';
   if (!bita) return;
 
-  const fechaRaw = pick(bita, ['Fecha de la sesión', 'Fecha de la sesion'], { consume: false });
+  const fechaRaw = pick(bita, ['Fecha de la sesión', 'Fecha de la sesion', 'field_4'], { consume: false });
   const fecha = formatExcelDate(fechaRaw) || '—';
-  const mentor = pick(bita, ['Nombre del mentor', 'Mentor'], { consume: false }) || '—';
-  const emprendedor = pick(bita, ['Nombre completo del emprendedor', 'Nombre del emprendedor'], { consume: false }) || '—';
-  const documento = pick(bita, ['Número de documento del emprendedor', 'Numero de documento del emprendedor'], { consume: false }) || data.cedula || '—';
-  const empresa = pick(bita, ['Empresa o emprendimiento', 'Empresa / emprendimiento'], { consume: false }) || '—';
-  const avances = pick(bita, ['Avances de la sesión', 'Avances de la sesion'], { consume: false });
-  const tareas = pick(bita, ['Tareas y próximos pasos para la empresa', 'Tareas y proximos pasos para la empresa'], { consume: false });
+  const mentor = pick(bita, ['Nombre del mentor', 'Mentor', 'field_5'], { consume: false }) || '—';
+  const emprendedor = pick(bita, ['Nombre completo del emprendedor', 'Nombre del emprendedor', 'field_2'], { consume: false }) || '—';
+  const documento = pick(bita, ['Número de documento del emprendedor', 'Numero de documento del emprendedor', 'field_1'], { consume: false }) || data.cedula || '—';
+  const empresa = pick(bita, ['Empresa o emprendimiento', 'Empresa / emprendimiento', 'field_3'], { consume: false }) || '—';
+  const avances = pick(bita, ['Avances de la sesión', 'Avances de la sesion', 'field_6'], { consume: false });
+  const tareas = pick(bita, ['Tareas y próximos pasos para la empresa', 'Tareas y proximos pasos para la empresa', 'field_7'], { consume: false });
 
   const headerEl = el('div', { class: 'fh-bita-header' });
   const hL = el('div', { class: 'fh-bita-header-l' });
