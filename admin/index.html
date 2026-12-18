@@ -77,7 +77,7 @@ const masterCompanies = FEORACLE_LOCAL_DATA.map(companyDef).filter(x=>x.id);
 
 async function fetchOne(def){
   try{
-    const r=await fetch(CONFIG.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cedula:def.id,codigo:'web'})});
+    const r=await fetch(CONFIG.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cedula:def.id,codigo:'admin'})});
     if(!r.ok) throw new Error(`HTTP ${r.status}`);
     const j=await r.json();
     const bitacoras=Array.isArray(j?.bitacoras)?j.bitacoras:[];
