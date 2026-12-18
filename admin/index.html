@@ -71,13 +71,13 @@ const cleanId = v => String(v ?? '').replace(/\D/g,'');
 const norm = v => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
 function formatDate(v){ if(!v) return '—'; const d=new Date(v); if(Number.isNaN(d.getTime())) return String(v); return new Intl.DateTimeFormat('es-CO',{day:'numeric',month:'short',year:'numeric'}).format(d); }
-function getB(b,key){ const map={doc:['field_1','Número de documento del emprendedor','Numero de documento del emprendedor'],name:['field_2','Nombre completo del emprendedor'],company:['field_3','Empresa o emprendimiento'],date:['field_4','Fecha de la sesión'],mentor:['field_5','Nombre del mentor'],progress:['field_6','Avances de la sesión'],tasks:['field_7','Tareas y próximos pasos para la empresa']}; for(const k of map[key]||[]){ if(b && b[k]!=null && String(b[k]).trim()!=='') return b[k]; } return ''; }
+function getB(b,key){ const map={doc:['field_1','Número de documento del emprendedor','Numero de documento del emprendedor','NumeroDocumento','NúmeroDocumento'],name:['field_2','Nombre completo del emprendedor','NombreEmprendedor'],company:['field_3','Empresa o emprendimiento','Empresa'],date:['field_4','Fecha de la sesión','Fecha de la sesion','FechaSesion'],mentor:['field_5','Nombre del mentor','Mentor','mentor','NombreMentor','MentorAsignado'],progress:['field_6','Avances de la sesión','Avances de la sesion','Avances'],tasks:['field_7','Tareas y próximos pasos para la empresa','Tareas y proximos pasos para la empresa','TareasProximosPasos']}; const keys=map[key]||[]; for(const k of keys){ if(b && b[k]!=null && String(b[k]).trim()!=='') return b[k]; } const wanted=new Set(keys.map(norm)); for(const [k,v] of Object.entries(b||{})){ if(v!=null && String(v).trim()!=='' && wanted.has(norm(k))) return v; } return ''; }
 function companyDef(row){ return { id:cleanId(row['Documento de identificación']), name:row['Nombre completo']||'Sin nombre', company:row['Nombre de la idea de negocio o empresa']||'Sin nombre de empresa', prediag:row }; }
 const masterCompanies = FEORACLE_LOCAL_DATA.map(companyDef).filter(x=>x.id);
 
 async function fetchOne(def){
   try{
-    const r=await fetch(CONFIG.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cedula:def.id,codigo:'admin'})});
+    const r=await fetch(CONFIG.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cedula:def.id,codigo:'web'})});
     if(!r.ok) throw new Error(`HTTP ${r.status}`);
     const j=await r.json();
     const bitacoras=Array.isArray(j?.bitacoras)?j.bitacoras:[];
